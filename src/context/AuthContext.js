@@ -1,22 +1,59 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import * as SecureStore from 'expo-secure-store';
+import * as authApi from '../api/authApi';
+
+const SESSION_KEY = 'travel_diary_session';
 
 const AuthContext = createContext(null);
 
-// temporary fake login, real login with API comes in the next commit
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [token, setToken] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  function login() {
-    setUser({ id: '1', name: 'Test User', email: 'test@test.com' });
+  // when the app starts we check if there is a saved session (auto-login)
+  useEffect(() => {
+    async function loadSession() {
+      try {
+        const saved = await SecureStore.getItemAsync(SESSION_KEY);
+        if (saved) {
+          const session = JSON.parse(saved);
+          setUser(session.user);
+          setToken(session.token);
+        }
+      } catch (err) {
+        console.log('Could not load session', err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadSession();
+  }, []);
+
+  async function saveSession(session) {
+    await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
+    setUser(session.user);
+    setToken(session.token);
   }
 
-  function logout() {
+  async function login(email, password) {
+    const session = await authApi.login(email, password);
+    await saveSession(session);
+  }
+
+  async function register(name, email, password) {
+    const session = await authApi.register(name, email, password);
+    await saveSession(session);
+  }
+
+  async function logout() {
+    await SecureStore.deleteItemAsync(SESSION_KEY);
     setUser(null);
+    setToken(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
