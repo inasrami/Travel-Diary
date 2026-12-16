@@ -19,4 +19,6 @@ A simple React Native (Expo) app where you can keep a diary of the places you ha
 
 1. Create a free account and a new project on [mockapi.io](https://mockapi.io).
 2. Create a resource **`users`** with fields: `name`, `email`, `password`, `createdAt` (all String).
-3. Copy the API endpoint and paste it in `src/api/config.js`.
+3. Create a resource **`trips`** with fields: `userId`, `title`, `place`, `description`, `date` (String),
+   `rating` (Number), `favorite` (Boolean), `latitude` (Number), `longitude` (Number).
+4. Copy the API endpoint and paste it in `src/api/config.js`.
