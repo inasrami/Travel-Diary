@@ -45,3 +45,10 @@ export async function updateTrip(id, trip) {
   });
   return checkResponse(response);
 }
+
+export async function deleteTrip(id) {
+  const response = await fetch(`${API_URL}/trips/${id}`, {
+    method: 'DELETE',
+  });
+  return checkResponse(response);
+}

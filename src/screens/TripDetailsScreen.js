@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { View, Text, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, Alert, Linking, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getTripById } from '../api/tripsApi';
+import { getTripById, deleteTrip } from '../api/tripsApi';
 import MyButton from '../components/MyButton';
 import ErrorView from '../components/ErrorView';
 import { formatDate, stars } from '../utils/format';
@@ -12,6 +12,7 @@ export default function TripDetailsScreen({ route, navigation }) {
   const [trip, setTrip] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   async function loadTrip() {
     try {
@@ -33,6 +34,29 @@ export default function TripDetailsScreen({ route, navigation }) {
     }, [tripId])
   );
 
+  function confirmDelete() {
+    Alert.alert('Delete trip', 'Are you sure you want to delete "' + trip.title + '"?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: handleDelete },
+    ]);
+  }
+
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await deleteTrip(tripId);
+      navigation.goBack();
+    } catch (err) {
+      setDeleting(false);
+      Alert.alert('Error', err.message);
+    }
+  }
+
+  function openMap() {
+    const url = `https://www.google.com/maps/search/?api=1&query=${trip.latitude},${trip.longitude}`;
+    Linking.openURL(url);
+  }
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -53,6 +77,8 @@ export default function TripDetailsScreen({ route, navigation }) {
     );
   }
 
+  const hasLocation = trip.latitude != null && trip.longitude != null;
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Text style={styles.title}>{trip.title}</Text>
@@ -70,8 +96,26 @@ export default function TripDetailsScreen({ route, navigation }) {
       <Text style={styles.label}>Description</Text>
       <Text style={styles.value}>{trip.description ? trip.description : 'No description.'}</Text>
 
+      <Text style={styles.label}>Location</Text>
+      {hasLocation ? (
+        <View>
+          <Text style={styles.value}>
+            {Number(trip.latitude).toFixed(4)}, {Number(trip.longitude).toFixed(4)}
+          </Text>
+          <MyButton title="Open in Maps" onPress={openMap} color="#27ae60" />
+        </View>
+      ) : (
+        <Text style={styles.value}>No location saved.</Text>
+      )}
+
       <View style={styles.buttons}>
         <MyButton title="Edit" onPress={() => navigation.navigate('EditTrip', { tripId: trip.id })} />
+        <MyButton
+          title={deleting ? 'Deleting...' : 'Delete'}
+          onPress={confirmDelete}
+          color="#d9534f"
+          disabled={deleting}
+        />
       </View>
     </ScrollView>
   );

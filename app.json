@@ -24,6 +24,12 @@
     },
     "plugins": [
       "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Travel Diary uses your location to fill in the place of your trip."
+        }
+      ],
       "@react-native-community/datetimepicker"
     ]
   }
