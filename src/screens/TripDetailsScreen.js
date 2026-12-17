@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { getTripById } from '../api/tripsApi';
+import MyButton from '../components/MyButton';
 import ErrorView from '../components/ErrorView';
 import { formatDate, stars } from '../utils/format';
 
@@ -68,6 +69,10 @@ export default function TripDetailsScreen({ route, navigation }) {
 
       <Text style={styles.label}>Description</Text>
       <Text style={styles.value}>{trip.description ? trip.description : 'No description.'}</Text>
+
+      <View style={styles.buttons}>
+        <MyButton title="Edit" onPress={() => navigation.navigate('EditTrip', { tripId: trip.id })} />
+      </View>
     </ScrollView>
   );
 }
@@ -106,5 +111,8 @@ const styles = StyleSheet.create({
   stars: {
     fontSize: 20,
     color: '#f5a623',
+  },
+  buttons: {
+    marginTop: 30,
   },
 });

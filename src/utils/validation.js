@@ -48,3 +48,34 @@ export function validateRegister(values) {
 
   return errors;
 }
+
+export function validateTrip(values) {
+  const errors = {};
+
+  // title has multiple rules
+  if (!values.title.trim()) {
+    errors.title = 'Title is required';
+  } else if (values.title.trim().length < 3) {
+    errors.title = 'Title must be at least 3 characters';
+  } else if (values.title.trim().length > 40) {
+    errors.title = 'Title must be max 40 characters';
+  }
+
+  if (!values.place.trim()) {
+    errors.place = 'Place is required';
+  }
+
+  if (values.description.length > 300) {
+    errors.description = 'Description must be max 300 characters';
+  }
+
+  if (values.date > new Date()) {
+    errors.date = 'Date cannot be in the future';
+  }
+
+  if (values.rating < 1 || values.rating > 5) {
+    errors.rating = 'Rating must be between 1 and 5';
+  }
+
+  return errors;
+}

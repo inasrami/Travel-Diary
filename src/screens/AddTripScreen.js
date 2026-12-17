@@ -1,10 +1,14 @@
-import { View, Text } from 'react-native';
+import { useAuth } from '../context/AuthContext';
+import { createTrip } from '../api/tripsApi';
+import TripForm from '../components/TripForm';
 
-// TODO: add trip form (next commit)
-export default function AddTripScreen() {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Add trip form - coming soon</Text>
-    </View>
-  );
+export default function AddTripScreen({ navigation }) {
+  const { user } = useAuth();
+
+  async function handleCreate(values) {
+    await createTrip({ ...values, userId: user.id });
+    navigation.goBack();
+  }
+
+  return <TripForm onSubmit={handleCreate} submitText="Add Trip" />;
 }

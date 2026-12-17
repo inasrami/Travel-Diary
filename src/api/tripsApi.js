@@ -27,3 +27,21 @@ export async function getTripById(id) {
   }
   return checkResponse(response);
 }
+
+export async function createTrip(trip) {
+  const response = await fetch(`${API_URL}/trips`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(trip),
+  });
+  return checkResponse(response);
+}
+
+export async function updateTrip(id, trip) {
+  const response = await fetch(`${API_URL}/trips/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(trip),
+  });
+  return checkResponse(response);
+}
