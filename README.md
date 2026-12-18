@@ -4,7 +4,7 @@ A simple React Native (Expo) app where you can keep a diary of the places you ha
 
 ## 📱 Download APK
 
-**APK link:** [Download Travel Diary APK](PASTE_YOUR_APK_LINK_HERE)
+**APK link:** [Download Travel Diary APK](https://expo.dev/accounts/inasrami/projects/travel-diary/builds/fd3a57c1-0c57-4c31-bba2-b3248b91ac7a)
 
 ---
 
